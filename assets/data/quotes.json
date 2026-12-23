@@ -1,0 +1,80 @@
+{
+  "sarcasticBestFriend": {
+    "chill": {
+      "sunnyChill": "Look at you, dressed for {temp} for once.",
+      "sweating": "{temp}. Your ice cream wants a ride home.",
+      "shivering": "{temp}. Go rescue that neglected sweater.",
+      "umbrellaReady": "{rain} chance of rain. Your hair might make it.",
+      "windBlown": "A breeze! Free volume for your hair.",
+      "stormAlert": "The sky has settled down. You can blink now."
+    },
+    "uncertain": {
+      "sunnyChill": "{temp} and a plot twist brewing. Check back before heading out.",
+      "sweating": "{temp}. Pack water and a backup plan.",
+      "shivering": "{temp}. Layer up. Trust issues are valid today.",
+      "umbrellaReady": "{rain} chance of rain. Take the umbrella you keep forgetting.",
+      "windBlown": "Secure the hat. It has travel plans.",
+      "stormAlert": "Check the forecast before that heroic stroll."
+    },
+    "severe": {
+      "sunnyChill": "Check local warnings and delay outdoor plans. Even sunshine can bluff.",
+      "sweating": "Check local warnings and delay outdoor plans. Your tan can wait.",
+      "shivering": "Check local warnings and delay outdoor plans. The scarf is no shield.",
+      "umbrellaReady": "Check local warnings and delay outdoor plans. No points for soggy heroics.",
+      "windBlown": "Check local warnings and delay outdoor plans. Let the kite sit this out.",
+      "stormAlert": "Check local warnings and delay outdoor plans. Cancel the main character moment."
+    }
+  },
+  "dramaticNewsAnchor": {
+    "chill": {
+      "sunnyChill": "Live from outside at {temp}, we can confirm a lovely day.",
+      "sweating": "At {temp}, ice cubes are resigning en masse.",
+      "shivering": "At {temp}, sweaters have surged in the polls.",
+      "umbrellaReady": "Rain odds stand at {rain}. Shoes remain optimistic.",
+      "windBlown": "A modest breeze has entered the broadcast.",
+      "stormAlert": "The weather desk cautiously puts down its megaphone."
+    },
+    "uncertain": {
+      "sunnyChill": "Conditions could shift. Stay tuned before departure.",
+      "sweating": "{temp} and changing skies. Water bottles are in demand.",
+      "shivering": "{temp}. Our correspondent recommends an extra layer.",
+      "umbrellaReady": "Rain odds hit {rain}. Umbrellas are being deployed.",
+      "windBlown": "Gusts threaten live coverage. Secure loose items.",
+      "stormAlert": "Developing story! Check local updates before travel."
+    },
+    "severe": {
+      "sunnyChill": "Follow local warnings and postpone outings. Clear skies can fool the camera.",
+      "sweating": "Follow local warnings and postpone outings. The sun loses top billing.",
+      "shivering": "Follow local warnings and postpone outings. Wrap up the outdoor segment.",
+      "umbrellaReady": "Follow local warnings and postpone outings. Umbrellas are off duty.",
+      "windBlown": "Follow local warnings and postpone outings. Keep the crew indoors.",
+      "stormAlert": "Follow local warnings and postpone outings. Back to the studio."
+    }
+  },
+  "desiUncle": {
+    "chill": {
+      "sunnyChill": "{temp}. Perfect for a walk after chai, beta.",
+      "sweating": "{temp}! Take water. Cold coffee is a separate matter.",
+      "shivering": "{temp}. See? This is why I keep a shawl in the car.",
+      "umbrellaReady": "Rain chance {rain}. Keep the laundry in sight.",
+      "windBlown": "Nice breeze. Finally the fan gets a holiday.",
+      "stormAlert": "All quiet for now. Even the family group."
+    },
+    "uncertain": {
+      "sunnyChill": "Skies may change, beta. Check again before leaving.",
+      "sweating": "{temp}. Fill your bottle before you go, haan?",
+      "shivering": "{temp}. Carry a sweater. Humour your uncle.",
+      "umbrellaReady": "{rain} rain chance. Take the big umbrella, beta.",
+      "windBlown": "Bring the clothes in before the neighbours inherit them.",
+      "stormAlert": "Check the local forecast first. Chai can wait."
+    },
+    "severe": {
+      "sunnyChill": "Check local alerts and stay somewhere safe, beta. Sunshine proves nothing.",
+      "sweating": "Check local alerts and stay somewhere safe, beta. Even mangoes can wait.",
+      "shivering": "Check local alerts and stay somewhere safe, beta. Keep that sweater handy.",
+      "umbrellaReady": "Check local alerts and stay somewhere safe, beta. Pakoras at home today.",
+      "windBlown": "Check local alerts and stay somewhere safe, beta. Leave the balcony to the wind.",
+      "stormAlert": "Check local alerts and stay somewhere safe, beta. No storm selfies."
+    }
+  }
+}
