@@ -1,0 +1,203 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:7" styleId="0:5" width="500" height="500" name="BestFriend" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <Fill name="Background">
+            <SolidColor colorValue="FF0F1624" name="Color"/>
+        </Fill>
+
+        <!-- Root character group (first declared children paint on top) -->
+        <Node x="250" y="255" name="CharacterRoot" id="0:10">
+
+            <!-- Sweat drop (cleanly outside upper right of headphone) -->
+            <Shape x="134" y="-78" name="SweatDrop" id="0:60">
+                <Triangle originX="0.5" originY="0.5" width="24" height="30" name="DropTop"/>
+                <Ellipse originX="0.5" originY="0.5" width="24" height="24" y="12" name="DropBase"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF7CE7FF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Right eyebrow (sarcastic high arch) -->
+            <Shape x="36" y="-44" rotation="-0.22" name="BrowRight" id="0:51">
+                <Rectangle originX="0.5" originY="0.5" width="38" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFE6F3FF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Left eyebrow (flat unimpressed) -->
+            <Shape x="-36" y="-36" rotation="0.06" name="BrowLeft" id="0:50">
+                <Rectangle originX="0.5" originY="0.5" width="38" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFE6F3FF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Dry smirk mouth -->
+            <Shape x="6" y="38" rotation="-0.12" name="Mouth" id="0:42">
+                <Rectangle originX="0.5" originY="0.5" width="60" height="8" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Right eye -->
+            <Shape x="36" y="-12" name="EyeRight" id="0:41">
+                <Ellipse originX="0.5" originY="0.5" width="20" height="20" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Left eye -->
+            <Shape x="-36" y="-12" name="EyeLeft" id="0:40">
+                <Ellipse originX="0.5" originY="0.5" width="20" height="20" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Right headphone earcup -->
+            <Shape x="108" y="-8" name="CupRight" id="0:32">
+                <Rectangle originX="0.5" originY="0.5" width="34" height="74" cornerRadiusTL="16" cornerRadiusTR="16" cornerRadiusBL="16" cornerRadiusBR="16" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF7CE7FF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Left headphone earcup -->
+            <Shape x="-108" y="-8" name="CupLeft" id="0:31">
+                <Rectangle originX="0.5" originY="0.5" width="34" height="74" cornerRadiusTL="16" cornerRadiusTR="16" cornerRadiusBL="16" cornerRadiusBR="16" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF7CE7FF" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <!-- Head -->
+            <Shape x="0" y="-8" name="Head" id="0:20">
+                <Ellipse originX="0.5" originY="0.5" width="208" height="208" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1B263B" name="Color"/>
+                </Fill>
+                <Stroke thickness="6" name="Outline">
+                    <SolidColor colorValue="FF7CE7FF" name="Color"/>
+                </Stroke>
+            </Shape>
+
+            <!-- Headphone band (slightly behind top edge of head) -->
+            <Shape x="0" y="-22" name="Headband" id="0:30">
+                <Ellipse originX="0.5" originY="0.5" width="224" height="214" name="Path"/>
+                <Stroke thickness="14" name="Band">
+                    <SolidColor colorValue="FF7CE7FF" name="Color"/>
+                </Stroke>
+            </Shape>
+
+            <!-- Shoulders -->
+            <Shape x="0" y="138" name="Shoulders" id="0:21">
+                <Rectangle originX="0.5" originY="0.5" width="230" height="106" cornerRadiusTL="52" cornerRadiusTR="52" cornerRadiusBL="34" cornerRadiusBR="34" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1B263B" name="Color"/>
+                </Fill>
+                <Stroke thickness="6" name="Outline">
+                    <SolidColor colorValue="FF7CE7FF" name="Color"/>
+                </Stroke>
+            </Shape>
+
+        </Node>
+
+        <!-- Ambient halo behind character -->
+        <Shape x="250" y="255" name="GlowHalo" id="0:15">
+            <Ellipse originX="0.5" originY="0.5" width="360" height="360" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="227CE7FF" name="Color"/>
+            </Fill>
+        </Shape>
+
+        <StateMachine name="State Machine 1" id="0:7">
+            <StateMachineLayer name="Layer 1" id="0:8">
+                <AnyState x="380" y="-120"/>
+                <ExitState x="520" y="-120"/>
+                <EntryState x="40" y="0">
+                    <StateTransition stateToId="0:12"/>
+                </EntryState>
+                <AnimationState x="220" y="0" animationId="0:6" id="0:12"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation loopValue="loop" duration="120" name="Idle" id="0:6">
+            <!-- Gentle floating bob -->
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="255" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="241" frame="60" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="255" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- Subtle halo pulse -->
+            <KeyedObject objectId="0:15">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.08" frame="60" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.08" frame="60" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- Quick sarcastic eyebrow raise -->
+            <KeyedObject objectId="0:51">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="-44" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="-44" frame="36" interpolationType="linear"/>
+                    <KeyFrameDouble value="-54" frame="48" interpolationType="linear"/>
+                    <KeyFrameDouble value="-54" frame="76" interpolationType="linear"/>
+                    <KeyFrameDouble value="-44" frame="90" interpolationType="linear"/>
+                    <KeyFrameDouble value="-44" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- Subtle eye blink -->
+            <KeyedObject objectId="0:40">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="96" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.12" frame="102" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="108" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:41">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="96" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.12" frame="102" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="108" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- Sweat drop gentle slide -->
+            <KeyedObject objectId="0:60">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="-82" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="-64" frame="100" interpolationType="linear"/>
+                    <KeyFrameDouble value="-82" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.95" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.30" frame="100" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>
