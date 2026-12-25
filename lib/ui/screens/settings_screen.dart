@@ -99,27 +99,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       },
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Check frequency',
-                          style: TextStyle(color: AppTheme.textPrimary),
-                        ),
-                        SegmentedButton<int>(
-                          segments: const [
-                            ButtonSegment(value: 3, label: Text('3h')),
-                            ButtonSegment(value: 4, label: Text('4h')),
-                            ButtonSegment(value: 6, label: Text('6h')),
-                          ],
-                          selected: {_intervalHours},
-                          onSelectionChanged: (sel) {
-                            final next = sel.first;
-                            setState(() => _intervalHours = next);
-                            widget.onIntervalChanged(next);
-                          },
-                        ),
-                      ],
+                    const Text(
+                      'Check frequency',
+                      style: TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<int>(
+                        segments: const [
+                          ButtonSegment(value: 3, label: Text('3h')),
+                          ButtonSegment(value: 4, label: Text('4h')),
+                          ButtonSegment(value: 6, label: Text('6h')),
+                        ],
+                        selected: {_intervalHours},
+                        onSelectionChanged: (sel) {
+                          final next = sel.first;
+                          setState(() => _intervalHours = next);
+                          widget.onIntervalChanged(next);
+                        },
+                      ),
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
