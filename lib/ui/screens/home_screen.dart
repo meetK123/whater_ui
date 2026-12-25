@@ -281,7 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       persona: persona,
                       mood: mood,
                       tier: tier,
-                      size: 146,
+                      size: 186,
                     ),
                   ),
 
