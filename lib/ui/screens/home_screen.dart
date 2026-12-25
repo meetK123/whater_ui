@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/interfaces/weather_contracts.dart';
 import '../../core/models/persona_models.dart';
@@ -40,6 +39,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _severeOverride = true;
   int _intervalHours = 3;
   String? _weatherApiKey;
+  String _lastQuoteSignature = '';
+  int _quoteTransitionId = 0;
 
   @override
   void initState() {
@@ -136,6 +137,11 @@ class _HomeScreenState extends State<HomeScreen> {
       precipitationProbability: rainProb,
       temperatureC: tempC,
     );
+    final quoteSignature = '${_personaId.name}|${tier.name}|${line.text}';
+    if (quoteSignature != _lastQuoteSignature) {
+      _lastQuoteSignature = quoteSignature;
+      _quoteTransitionId++;
+    }
 
     return Scaffold(
       body: WeatherBackground(
@@ -318,10 +324,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 8),
                         AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 260),
+                          duration: const Duration(milliseconds: 240),
                           child: Text(
                             '"${line.text}"',
-                            key: ValueKey('${_personaId.name}-${tier.name}-$_selectedHourIndex'),
+                            key: ValueKey(_quoteTransitionId),
                             style: const TextStyle(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w500,
@@ -332,7 +338,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
-                  ).animate().fadeIn(duration: 380.ms).slideY(begin: 0.08, end: 0),
+                  ),
 
                   const SizedBox(height: 16),
 

@@ -28,10 +28,16 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topColor = Color.alphaBlend(tintColor, const Color(0xB8182235));
+    final bottomColor = Color.alphaBlend(tintColor, const Color(0x9C111929));
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: tintColor,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [topColor, bottomColor],
+        ),
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: borderColor, width: 1),
       ),
@@ -40,16 +46,20 @@ class GlassCard extends StatelessWidget {
 
     if (!enableBlur) {
       return ClipRRect(
+        clipBehavior: Clip.hardEdge,
         borderRadius: BorderRadius.circular(borderRadius),
         child: content,
       );
     }
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-        child: content,
+    return RepaintBoundary(
+      child: ClipRRect(
+        clipBehavior: Clip.hardEdge,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: content,
+        ),
       ),
     );
   }
