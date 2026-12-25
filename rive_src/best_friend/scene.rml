@@ -2,9 +2,6 @@
     <Artboard defaultStateMachineId="0:7" viewModelId="0:200" viewModelInstanceId="0:201" styleId="0:5" width="500" height="500" name="BestFriend" id="0:2">
         <LayoutComponentStyle name="Artboard Style" id="0:5"/>
 
-        <Fill name="Background">
-            <SolidColor colorValue="FF0B111E" name="Color"/>
-        </Fill>
 
         <!-- Ground shadow (scales softly as bot hovers) -->
         <Shape x="250" y="424" name="GroundShadow" id="0:90">
@@ -333,6 +330,16 @@
                             <TransitionValueNumberComparator value="4"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
+                    <StateTransition stateToId="0:25" duration="350">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:200-0:202" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
                 </AnyState>
                 <ExitState x="620" y="-160"/>
                 <EntryState x="20" y="0">
@@ -343,8 +350,17 @@
                 <AnimationState x="540" y="0" animationId="0:102" id="0:22"/>
                 <AnimationState x="720" y="0" animationId="0:103" id="0:23"/>
                 <AnimationState x="900" y="0" animationId="0:104" id="0:24"/>
+                <AnimationState x="1080" y="0" animationId="0:105" id="0:25"/>
             </StateMachineLayer>
         </StateMachine>
+        <LinearAnimation loopValue="loop" duration="120" name="Wind" id="0:105">
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="rotation"><KeyFrameDouble value="-0.09" frame="0"/><KeyFrameDouble value="-0.26" frame="40"/><KeyFrameDouble value="-0.09" frame="120"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble value="246" frame="0"/><KeyFrameDouble value="270" frame="40"/><KeyFrameDouble value="246" frame="120"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:51"><KeyedProperty property="rotation"><KeyFrameDouble value="0.72" frame="0"/><KeyFrameDouble value="1.09" frame="48"/><KeyFrameDouble value="0.72" frame="120"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:52"><KeyedProperty property="rotation"><KeyFrameDouble value="-0.55" frame="0"/><KeyFrameDouble value="-0.98" frame="57"/><KeyFrameDouble value="-0.55" frame="120"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
 
         <!-- 0: IDLE -->
         <LinearAnimation loopValue="loop" duration="180" name="Idle" id="0:6">

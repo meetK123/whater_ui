@@ -1,19 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:rive/rive.dart' as rive;
+
+import '../../core/constants/app_constants.dart';
 import '../../core/models/persona_models.dart';
 import '../../core/models/weather_models.dart';
 import '../theme/app_theme.dart';
 
-/// Displays the 3D-style Orb Bot character state matching the active weather mood
-/// with smooth cross-fades, interactive 3D tilt, ambient glow, and living motion.
-///
-/// Assets live in `assets/characters/`:
-/// - `bot_chill.png`    (sunnyChill / windBlown)
-/// - `bot_heatwave.png` (sweating)
-/// - `bot_rainy.png`    (umbrellaReady)
-/// - `bot_stormy.png`   (stormAlert)
-/// - `bot_freezing.png` (shivering)
+part 'weather_motion.dart';
+
 class PersonaCharacterView extends StatefulWidget {
   const PersonaCharacterView({
     super.key,
@@ -21,180 +18,237 @@ class PersonaCharacterView extends StatefulWidget {
     required this.mood,
     required this.tier,
     this.size = 180,
+    this.gusts = 0,
+    this.rainChance = 0,
+    this.weatherCode = 0,
+    this.hourOfDay = 12,
   });
-
   final PersonaProfile persona;
   final CharacterMood mood;
   final RiskTier tier;
-  final double size;
-
+  final double size, gusts;
+  final int rainChance, weatherCode, hourOfDay;
   @override
   State<PersonaCharacterView> createState() => _PersonaCharacterViewState();
 }
 
 class _PersonaCharacterViewState extends State<PersonaCharacterView> {
-  double _tiltX = 0;
-  double _tiltY = 0;
-
-  String _assetForMood(CharacterMood mood, RiskTier tier) {
-    if (tier == RiskTier.severe || mood == CharacterMood.stormAlert) {
-      return 'assets/characters/bot_stormy.png';
-    }
-    return switch (mood) {
-      CharacterMood.sweating => 'assets/characters/bot_heatwave.png',
-      CharacterMood.umbrellaReady => 'assets/characters/bot_rainy.png',
-      CharacterMood.stormAlert => 'assets/characters/bot_stormy.png',
-      CharacterMood.shivering => 'assets/characters/bot_freezing.png',
-      CharacterMood.windBlown => 'assets/characters/bot_rainy.png',
-      CharacterMood.sunnyChill => 'assets/characters/bot_chill.png',
+  Offset tilt = Offset.zero;
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final mood =
+        widget.tier == RiskTier.severe && widget.mood != CharacterMood.shivering
+        ? CharacterMood.stormAlert
+        : widget.mood;
+    final code = widget.weatherCode;
+    final snow = code >= 71 && code <= 77 || code == 85 || code == 86;
+    final wet =
+        code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95;
+    final rain = snow
+        ? 0.0
+        : wet
+        ? ([55, 65, 67, 82, 95, 96, 99].contains(code) ? 1.0 : 0.55)
+        : mood == CharacterMood.umbrellaReady ||
+              widget.rainChance >= AppConstants.uncertainRainThreshold
+        ? 0.32
+        : 0.0;
+    final wind = max(
+      mood == CharacterMood.windBlown ? 0.65 : 0.0,
+      (widget.gusts / AppConstants.severeWindGustKph).clamp(0.0, 1.0),
+    );
+    final glow = switch (mood) {
+      CharacterMood.stormAlert => const Color(0xffff5e6c),
+      CharacterMood.sweating => const Color(0xffffb547),
+      CharacterMood.shivering => const Color(0xff9be7ff),
+      _ => AppTheme.accentForTier(widget.tier),
     };
+    return Semantics(
+      label: '${widget.persona.name} feeling ${mood.name}',
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: GestureDetector(
+          onPanUpdate: still
+              ? null
+              : (d) => setState(
+                  () => tilt = Offset(
+                    (tilt.dx + d.delta.dx).clamp(-40, 40),
+                    (tilt.dy + d.delta.dy).clamp(-32, 32),
+                  ),
+                ),
+          onPanEnd: (_) => setState(() => tilt = Offset.zero),
+          onPanCancel: () => setState(() => tilt = Offset.zero),
+          child: TweenAnimationBuilder<Offset>(
+            tween: Tween(end: still ? Offset.zero : tilt),
+            duration: Duration(milliseconds: still ? 0 : 160),
+            builder: (_, v, child) => Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, .0014)
+                ..rotateY(-v.dx * .008)
+                ..rotateX(v.dy * .008),
+              child: child,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: [
+                    glow.withValues(alpha: .34),
+                    Color(widget.persona.accentColorValue)
+                        .withValues(alpha: .12),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+              child: AnimatedSwitcher(
+                duration: Duration(milliseconds: still ? 0 : 360),
+                child: _Scene(
+                  key: ValueKey((mood, still)),
+                  mood: mood,
+                  still: still,
+                  rain: rain,
+                  wind: wind,
+                  fog: code == 45 || code == 48,
+                  snow: snow,
+                  cloudy: code == 2 || code == 3,
+                  night: widget.hourOfDay < 6 || widget.hourOfDay >= 19,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Scene extends StatefulWidget {
+  const _Scene({
+    super.key,
+    required this.mood,
+    required this.still,
+    required this.rain,
+    required this.wind,
+    required this.fog,
+    required this.snow,
+    required this.cloudy,
+    required this.night,
+  });
+  final CharacterMood mood;
+  final bool still, fog, snow, cloudy, night;
+  final double rain, wind;
+  @override
+  State<_Scene> createState() => _SceneState();
+}
+
+class _SceneState extends State<_Scene> with TickerProviderStateMixin {
+  late final clock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 24),
+  );
+  late final tap = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 850),
+  );
+  late final String asset =
+      'assets/characters/bot_${switch (widget.mood) {
+        CharacterMood.sweating => 'heatwave',
+        CharacterMood.shivering => 'freezing',
+        CharacterMood.umbrellaReady => 'rainy',
+        CharacterMood.stormAlert => 'stormy',
+        _ => 'chill',
+      }}.png';
+  rive.File? file;
+  rive.RiveWidgetController? controller;
+  rive.ViewModelInstance? model;
+  int previous = 0;
+  static const rig = 'assets/rive/best_friend.riv';
+  static final available = AssetManifest.loadFromAssetBundle(rootBundle)
+      .then((m) => m.listAssets().contains(rig));
+  Future<void> load() async {
+    try {
+      if (!await available || !mounted) return;
+      await rive.RiveNative.init();
+      final f = await rive.File.asset(rig, riveFactory: rive.Factory.flutter);
+      if (f == null) return;
+      if (!mounted) {
+        f.dispose();
+        return;
+      }
+      file = f;
+      final c = controller = rive.RiveWidgetController(f);
+      model = c.dataBind(rive.DataBind.auto());
+      final mood = model!.number('mood')!;
+      mood.value = const [
+        CharacterMood.sunnyChill,
+        CharacterMood.sweating,
+        CharacterMood.umbrellaReady,
+        CharacterMood.stormAlert,
+        CharacterMood.shivering,
+        CharacterMood.windBlown,
+      ].indexOf(widget.mood).toDouble();
+      mood.dispose();
+      final root = c.artboard.component('BotRoot')!;
+      final left = c.artboard.component('ArmLeft')!;
+      final right = c.artboard.component('ArmRight')!;
+      clock.addListener(() {
+        final now = clock.lastElapsedDuration!.inMicroseconds;
+        c.stateMachine.advanceAndApply(((now - previous) / 1e6).clamp(0, .05));
+        previous = now;
+        pose = (
+          x: root.x - 250,
+          y: root.y - 246,
+          angle: root.rotation,
+          left: left.rotation - .72,
+          right: right.rotation + .55,
+        );
+      });
+    } catch (e) {
+      debugPrint('Weather rig unavailable: $e');
+    }
   }
 
-  Color _glowForMood(CharacterMood mood, RiskTier tier) {
-    if (tier == RiskTier.severe || mood == CharacterMood.stormAlert) {
-      return const Color(0xFFFF5E6C);
+  ({double x, double y, double angle, double left, double right})? pose;
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) {
+      clock.repeat();
+      load();
     }
-    return switch (mood) {
-      CharacterMood.sweating => const Color(0xFFFFB547),
-      CharacterMood.shivering => const Color(0xFF9BE7FF),
-      CharacterMood.umbrellaReady ||
-      CharacterMood.windBlown ||
-      CharacterMood.sunnyChill =>
-        AppTheme.accentForTier(tier),
-      CharacterMood.stormAlert => const Color(0xFFFF5E6C),
-    };
+  }
+
+  @override
+  void dispose() {
+    clock.dispose();
+    tap.dispose();
+    model?.dispose();
+    controller?.dispose();
+    file?.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final assetPath = _assetForMood(widget.mood, widget.tier);
-    final glowColor = _glowForMood(widget.mood, widget.tier);
-    final personaAccent = Color(widget.persona.accentColorValue);
-
-    Widget bot = Stack(
-      alignment: Alignment.center,
-      children: [
-        // Ambient radial mood glow behind the bot
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 450),
-          width: widget.size * 0.96,
-          height: widget.size * 0.96,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [
-                glowColor.withValues(alpha: 0.34),
-                personaAccent.withValues(alpha: 0.12),
-                Colors.transparent,
-              ],
-            ),
-          ),
-        ),
-        // Ground hover shadow
-        Positioned(
-          bottom: widget.size * 0.04,
-          child: Container(
-            width: widget.size * 0.44,
-            height: widget.size * 0.07,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              gradient: RadialGradient(
-                colors: [
-                  Colors.black.withValues(alpha: 0.45),
-                  Colors.transparent,
-                ],
+    if (widget.still) return Image.asset(asset, excludeFromSemantics: true);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => tap.forward(from: 0),
+      child: RepaintBoundary(
+        child: ClipRect(
+          child: FittedBox(
+            child: SizedBox.square(
+              dimension: 512,
+              child: AnimatedBuilder(
+                animation: Listenable.merge([clock, tap]),
+                child: Image.asset(
+                  asset,
+                  excludeFromSemantics: true,
+                  fit: BoxFit.fill,
+                ),
+                builder: (_, image) => _frame(this, image!),
               ),
             ),
-          ),
-        ),
-        // Smooth cross-fading 3D-style character image
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 360),
-          switchInCurve: Curves.easeOutBack,
-          switchOutCurve: Curves.easeIn,
-          transitionBuilder: (child, animation) {
-            return FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.88, end: 1.0).animate(animation),
-                child: child,
-              ),
-            );
-          },
-          child: Image.asset(
-            assetPath,
-            key: ValueKey(assetPath),
-            width: widget.size,
-            height: widget.size,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
-      ],
-    );
-
-    // Expressive mood-driven motion
-    switch (widget.mood) {
-      case CharacterMood.shivering:
-        bot = bot
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .moveX(begin: -3.2, end: 3.2, duration: 95.ms, curve: Curves.easeInOut);
-      case CharacterMood.stormAlert:
-        bot = bot
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .shake(hz: 3.5, offset: const Offset(2.5, 1.5), duration: 680.ms);
-      case CharacterMood.windBlown:
-        bot = bot
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .rotate(begin: -0.045, end: 0.055, duration: 950.ms, curve: Curves.easeInOut);
-      case CharacterMood.sweating:
-      case CharacterMood.umbrellaReady:
-      case CharacterMood.sunnyChill:
-        bot = bot
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .moveY(begin: -5, end: 5, duration: 1900.ms, curve: Curves.easeInOutSine);
-    }
-
-    // Subtle interactive 3D tilt on touch/drag
-    return Semantics(
-      label: '${widget.persona.name} feeling ${widget.mood.name}',
-      child: GestureDetector(
-        onPanUpdate: (details) {
-          setState(() {
-            _tiltY = (_tiltY - details.delta.dx * 0.008).clamp(-0.35, 0.35);
-            _tiltX = (_tiltX + details.delta.dy * 0.008).clamp(-0.28, 0.28);
-          });
-        },
-        onPanEnd: (_) => setState(() {
-          _tiltX = 0;
-          _tiltY = 0;
-        }),
-        onPanCancel: () => setState(() {
-          _tiltX = 0;
-          _tiltY = 0;
-        }),
-        child: TweenAnimationBuilder<Offset>(
-          tween: Tween<Offset>(
-            begin: Offset.zero,
-            end: Offset(_tiltX, _tiltY),
-          ),
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          builder: (context, offset, child) {
-            final matrix = Matrix4.identity()
-              ..setEntry(3, 2, 0.0014)
-              ..rotateX(offset.dx)
-              ..rotateY(offset.dy);
-            return Transform(
-              alignment: Alignment.center,
-              transform: matrix,
-              child: child,
-            );
-          },
-          child: SizedBox(
-            width: widget.size,
-            height: widget.size,
-            child: bot,
           ),
         ),
       ),
