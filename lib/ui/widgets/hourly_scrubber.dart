@@ -18,7 +18,9 @@ class HourlyScrubber extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   String _formatHour(DateTime dt, int index) {
-    if (index == 0) return 'NOW';
+    if (index == 0 && DateTime.now().difference(dt).inMinutes.abs() < 60) {
+      return 'NOW';
+    }
     final h = dt.hour;
     final suffix = h >= 12 ? 'PM' : 'AM';
     final display = h % 12 == 0 ? 12 : h % 12;
@@ -34,10 +36,11 @@ class HourlyScrubber extends StatelessWidget {
     final accent = AppTheme.accentForTier(active.riskTier);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 10,
           children: [
             const Text(
               'TIMELINE SCRUBBER',
@@ -64,64 +67,67 @@ class HourlyScrubber extends StatelessWidget {
           height: 52,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
-            children: List.generate(
-              hourly.length.clamp(0, 16),
-              (index) {
-                final item = hourly[index];
-                final isSelected = index == safeIndex;
-                final barAccent = AppTheme.accentForTier(item.riskTier);
-                final heightFactor = (item.precipitationProbability / 100.0).clamp(0.14, 1.0);
+            children: List.generate(hourly.length, (index) {
+              final item = hourly[index];
+              final isSelected = index == safeIndex;
+              final barAccent = AppTheme.accentForTier(item.riskTier);
+              final heightFactor = (item.precipitationProbability / 100.0)
+                  .clamp(0.14, 1.0);
 
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () => onChanged(index),
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-                        height: 46 * heightFactor,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? barAccent
-                              : barAccent.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => onChanged(index),
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      height: 46 * heightFactor,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? barAccent
+                            : barAccent.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            }),
           ),
         ),
         const SizedBox(height: 4),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            activeTrackColor: accent,
-            inactiveTrackColor: Colors.white.withValues(alpha: 0.14),
-            thumbColor: Colors.white,
-            overlayColor: accent.withValues(alpha: 0.22),
-            trackHeight: 4,
+        if (hourly.length > 1)
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: accent,
+              inactiveTrackColor: Colors.white.withValues(alpha: 0.14),
+              thumbColor: Colors.white,
+              overlayColor: accent.withValues(alpha: 0.22),
+              trackHeight: 4,
+            ),
+            child: Slider(
+              value: safeIndex.toDouble(),
+              min: 0,
+              max: (hourly.length - 1).toDouble(),
+              divisions: hourly.length - 1,
+              onChanged: (v) => onChanged(v.round()),
+            ),
           ),
-          child: Slider(
-            value: safeIndex.toDouble(),
-            min: 0,
-            max: (hourly.length.clamp(1, 16) - 1).toDouble(),
-            divisions: hourly.length.clamp(2, 16) - 1,
-            onChanged: (v) => onChanged(v.round()),
-          ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 10,
           children: [
             Text(
               _formatHour(hourly.first.time, 0),
-              style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.textSecondary,
+              ),
             ),
             Text(
-              '${active.temperatureC.round()}°C • ${active.precipitationProbability}% rain',
+              '${active.temperatureC.round()}°C • ${active.precipitationProbability}% precip.',
               style: const TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -129,9 +135,11 @@ class HourlyScrubber extends StatelessWidget {
               ),
             ),
             Text(
-              _formatHour(hourly[hourly.length.clamp(1, 16) - 1].time,
-                  hourly.length.clamp(1, 16) - 1),
-              style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+              _formatHour(hourly[hourly.length - 1].time, hourly.length - 1),
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ],
         ),

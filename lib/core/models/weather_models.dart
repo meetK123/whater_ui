@@ -52,10 +52,10 @@ class Coordinates {
   final String? label;
 
   Map<String, dynamic> toJson() => {
-        'latitude': latitude,
-        'longitude': longitude,
-        'label': label,
-      };
+    'latitude': latitude,
+    'longitude': longitude,
+    'label': label,
+  };
 
   factory Coordinates.fromJson(Map<String, dynamic> json) {
     return Coordinates(
@@ -84,13 +84,13 @@ class WeatherAlert {
   final String source;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'severity': severity,
-        'expiresAt': expiresAt?.toIso8601String(),
-        'source': source,
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'severity': severity,
+    'expiresAt': expiresAt?.toIso8601String(),
+    'source': source,
+  };
 
   factory WeatherAlert.fromJson(Map<String, dynamic> json) {
     return WeatherAlert(
@@ -115,6 +115,10 @@ class HourlyForecast {
     required this.windSpeedKph,
     required this.windGustsKph,
     required this.uvIndex,
+    this.humidity,
+    this.visibilityKm,
+    this.cloudCover,
+    this.precipitationMm,
     required this.weatherCode,
     required this.riskTier,
     required this.mood,
@@ -127,33 +131,45 @@ class HourlyForecast {
   final double windSpeedKph;
   final double windGustsKph;
   final double uvIndex;
+  final double? humidity;
+  final double? visibilityKm;
+  final double? cloudCover;
+  final double? precipitationMm;
   final int weatherCode; // WMO code from Open-Meteo
   final RiskTier riskTier;
   final CharacterMood mood;
 
   Map<String, dynamic> toJson() => {
-        'time': time.toIso8601String(),
-        'temperatureC': temperatureC,
-        'feelsLikeC': feelsLikeC,
-        'precipitationProbability': precipitationProbability,
-        'windSpeedKph': windSpeedKph,
-        'windGustsKph': windGustsKph,
-        'uvIndex': uvIndex,
-        'weatherCode': weatherCode,
-        'riskTier': riskTier.name,
-        'mood': mood.name,
-      };
+    'time': time.toIso8601String(),
+    'temperatureC': temperatureC,
+    'feelsLikeC': feelsLikeC,
+    'precipitationProbability': precipitationProbability,
+    'windSpeedKph': windSpeedKph,
+    'windGustsKph': windGustsKph,
+    'uvIndex': uvIndex,
+    'humidity': humidity,
+    'visibilityKm': visibilityKm,
+    'cloudCover': cloudCover,
+    'precipitationMm': precipitationMm,
+    'weatherCode': weatherCode,
+    'riskTier': riskTier.name,
+    'mood': mood.name,
+  };
 
   factory HourlyForecast.fromJson(Map<String, dynamic> json) {
     return HourlyForecast(
       time: DateTime.parse(json['time'] as String),
       temperatureC: (json['temperatureC'] as num).toDouble(),
       feelsLikeC: (json['feelsLikeC'] as num).toDouble(),
-      precipitationProbability:
-          (json['precipitationProbability'] as num).toInt(),
+      precipitationProbability: (json['precipitationProbability'] as num)
+          .toInt(),
       windSpeedKph: (json['windSpeedKph'] as num).toDouble(),
       windGustsKph: (json['windGustsKph'] as num).toDouble(),
       uvIndex: (json['uvIndex'] as num).toDouble(),
+      humidity: (json['humidity'] as num?)?.toDouble(),
+      visibilityKm: (json['visibilityKm'] as num?)?.toDouble(),
+      cloudCover: (json['cloudCover'] as num?)?.toDouble(),
+      precipitationMm: (json['precipitationMm'] as num?)?.toDouble(),
       weatherCode: (json['weatherCode'] as num).toInt(),
       riskTier: RiskTier.fromName(json['riskTier'] as String?),
       mood: CharacterMood.fromName(json['mood'] as String?),
@@ -173,6 +189,10 @@ class WeatherSnapshot {
     required this.currentWindKph,
     required this.currentWindGustKph,
     required this.currentUvIndex,
+    this.currentHumidity,
+    this.currentVisibilityKm,
+    this.currentCloudCover,
+    this.currentPrecipitationMm,
     required this.currentWeatherCode,
     required this.riskTier,
     required this.mood,
@@ -191,6 +211,10 @@ class WeatherSnapshot {
   final double currentWindKph;
   final double currentWindGustKph;
   final double currentUvIndex;
+  final double? currentHumidity;
+  final double? currentVisibilityKm;
+  final double? currentCloudCover;
+  final double? currentPrecipitationMm;
   final int currentWeatherCode;
   final RiskTier riskTier;
   final CharacterMood mood;
@@ -209,6 +233,10 @@ class WeatherSnapshot {
     double? currentWindKph,
     double? currentWindGustKph,
     double? currentUvIndex,
+    double? currentHumidity,
+    double? currentVisibilityKm,
+    double? currentCloudCover,
+    double? currentPrecipitationMm,
     int? currentWeatherCode,
     RiskTier? riskTier,
     CharacterMood? mood,
@@ -228,6 +256,11 @@ class WeatherSnapshot {
       currentWindKph: currentWindKph ?? this.currentWindKph,
       currentWindGustKph: currentWindGustKph ?? this.currentWindGustKph,
       currentUvIndex: currentUvIndex ?? this.currentUvIndex,
+      currentHumidity: currentHumidity ?? this.currentHumidity,
+      currentVisibilityKm: currentVisibilityKm ?? this.currentVisibilityKm,
+      currentCloudCover: currentCloudCover ?? this.currentCloudCover,
+      currentPrecipitationMm:
+          currentPrecipitationMm ?? this.currentPrecipitationMm,
       currentWeatherCode: currentWeatherCode ?? this.currentWeatherCode,
       riskTier: riskTier ?? this.riskTier,
       mood: mood ?? this.mood,
@@ -238,23 +271,27 @@ class WeatherSnapshot {
   }
 
   Map<String, dynamic> toJson() => {
-        'locationLabel': locationLabel,
-        'latitude': latitude,
-        'longitude': longitude,
-        'fetchedAt': fetchedAt.toIso8601String(),
-        'currentTempC': currentTempC,
-        'currentFeelsLikeC': currentFeelsLikeC,
-        'currentPrecipProbability': currentPrecipProbability,
-        'currentWindKph': currentWindKph,
-        'currentWindGustKph': currentWindGustKph,
-        'currentUvIndex': currentUvIndex,
-        'currentWeatherCode': currentWeatherCode,
-        'riskTier': riskTier.name,
-        'mood': mood.name,
-        'hourly': hourly.map((h) => h.toJson()).toList(),
-        'alerts': alerts.map((a) => a.toJson()).toList(),
-        'isFromCache': isFromCache,
-      };
+    'locationLabel': locationLabel,
+    'latitude': latitude,
+    'longitude': longitude,
+    'fetchedAt': fetchedAt.toIso8601String(),
+    'currentTempC': currentTempC,
+    'currentFeelsLikeC': currentFeelsLikeC,
+    'currentPrecipProbability': currentPrecipProbability,
+    'currentWindKph': currentWindKph,
+    'currentWindGustKph': currentWindGustKph,
+    'currentUvIndex': currentUvIndex,
+    'currentHumidity': currentHumidity,
+    'currentVisibilityKm': currentVisibilityKm,
+    'currentCloudCover': currentCloudCover,
+    'currentPrecipitationMm': currentPrecipitationMm,
+    'currentWeatherCode': currentWeatherCode,
+    'riskTier': riskTier.name,
+    'mood': mood.name,
+    'hourly': hourly.map((h) => h.toJson()).toList(),
+    'alerts': alerts.map((a) => a.toJson()).toList(),
+    'isFromCache': isFromCache,
+  };
 
   factory WeatherSnapshot.fromJson(Map<String, dynamic> json) {
     return WeatherSnapshot(
@@ -264,11 +301,16 @@ class WeatherSnapshot {
       fetchedAt: DateTime.parse(json['fetchedAt'] as String),
       currentTempC: (json['currentTempC'] as num).toDouble(),
       currentFeelsLikeC: (json['currentFeelsLikeC'] as num).toDouble(),
-      currentPrecipProbability:
-          (json['currentPrecipProbability'] as num).toInt(),
+      currentPrecipProbability: (json['currentPrecipProbability'] as num)
+          .toInt(),
       currentWindKph: (json['currentWindKph'] as num).toDouble(),
       currentWindGustKph: (json['currentWindGustKph'] as num).toDouble(),
       currentUvIndex: (json['currentUvIndex'] as num).toDouble(),
+      currentHumidity: (json['currentHumidity'] as num?)?.toDouble(),
+      currentVisibilityKm: (json['currentVisibilityKm'] as num?)?.toDouble(),
+      currentCloudCover: (json['currentCloudCover'] as num?)?.toDouble(),
+      currentPrecipitationMm: (json['currentPrecipitationMm'] as num?)
+          ?.toDouble(),
       currentWeatherCode: (json['currentWeatherCode'] as num).toInt(),
       riskTier: RiskTier.fromName(json['riskTier'] as String?),
       mood: CharacterMood.fromName(json['mood'] as String?),

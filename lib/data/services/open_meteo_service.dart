@@ -19,12 +19,19 @@ class OpenMeteoService {
     'uv_index',
   ];
 
+  static const _extras = [
+    'relative_humidity_2m',
+    'visibility',
+    'cloud_cover',
+    'precipitation',
+  ];
+
   Future<WeatherSnapshot> fetch(Coordinates location) async {
     final uri = Uri.parse(AppConstants.openMeteoBaseUrl).replace(
       queryParameters: {
         'latitude': location.latitude.toString(),
         'longitude': location.longitude.toString(),
-        'hourly': _fields.join(','),
+        'hourly': [..._fields, ..._extras].join(','),
         'forecast_hours': '24',
         'timeformat': 'unixtime',
         'wind_speed_unit': 'kmh',
@@ -73,6 +80,14 @@ class OpenMeteoService {
         return value;
       }
 
+      double? extra(String key) {
+        final values = hourly[key];
+        if (values is! List || values.length != times.length) return null;
+        final v = values[i];
+        return v is num && v.isFinite && v >= 0 ? v.toDouble() : null;
+      }
+
+      final visibility = extra('visibility');
       final raw = times[i];
       final time = switch (raw) {
         int seconds => DateTime.fromMillisecondsSinceEpoch(seconds * 1000),
@@ -98,6 +113,10 @@ class OpenMeteoService {
         windGustsKph: gusts,
         uvIndex: read('uv_index').toDouble(),
         weatherCode: code,
+        humidity: extra('relative_humidity_2m'),
+        visibilityKm: visibility == null ? null : visibility / 1000,
+        cloudCover: extra('cloud_cover'),
+        precipitationMm: extra('precipitation'),
         riskTier: risk.tier,
         mood: risk.mood,
       );
@@ -114,6 +133,10 @@ class OpenMeteoService {
       currentWindKph: now.windSpeedKph,
       currentWindGustKph: now.windGustsKph,
       currentUvIndex: now.uvIndex,
+      currentHumidity: now.humidity,
+      currentCloudCover: now.cloudCover,
+      currentVisibilityKm: now.visibilityKm,
+      currentPrecipitationMm: now.precipitationMm,
       currentWeatherCode: now.weatherCode,
       riskTier: now.riskTier,
       mood: now.mood,

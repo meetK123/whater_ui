@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+import '../widgets/weather_lab.dart';
+import '../widgets/weather_details.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/interfaces/weather_contracts.dart';
@@ -32,6 +37,25 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   WeatherSnapshot? _snapshot;
+  WeatherPreset? _preset;
+  WeatherSnapshot? _simulation;
+  int _labHour = 0;
+
+  Widget? get _labButton => !kDebugMode
+      ? null
+      : FloatingActionButton(
+          tooltip: 'Weather Lab',
+          onPressed: () async {
+            final choice = await chooseWeather(context, _preset);
+            if (!mounted || choice == null) return;
+            setState(() {
+              _preset = choice;
+              _simulation = choice.forecast(DateTime.now());
+              _labHour = 0;
+            });
+          },
+          child: const Icon(Icons.science_outlined),
+        );
   PersonaId _personaId = PersonaId.sarcasticBestFriend;
   int _selectedHourIndex = 0;
   bool _loading = true;
@@ -97,38 +121,53 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final snapshot = _snapshot;
+    final snapshot = _simulation ?? _snapshot;
+    final testing = _simulation != null;
+    final index = testing ? _labHour : _selectedHourIndex;
     final persona = PersonaProfile.byId(_personaId);
 
-    if (_loading || snapshot == null) {
+    if (snapshot == null) {
       return Scaffold(
+        floatingActionButton: _labButton,
         body: WeatherBackground(
           tier: RiskTier.chill,
           mood: CharacterMood.sunnyChill,
           hourOfDay: DateTime.now().hour,
-          child: const Center(
-            child: CircularProgressIndicator(color: AppTheme.chillAccent),
+          child: Center(
+            child: _loading
+                ? const CircularProgressIndicator(color: AppTheme.chillAccent)
+                : TextButton.icon(
+                    onPressed: () => _refreshWeather(forceLocation: true),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text("Forecast unavailable · Retry"),
+                  ),
           ),
         ),
       );
     }
 
     final HourlyForecast? activeHour = snapshot.hourly.isNotEmpty
-        ? snapshot.hourly[_selectedHourIndex.clamp(0, snapshot.hourly.length - 1)]
+        ? snapshot.hourly[index.clamp(0, snapshot.hourly.length - 1)]
         : null;
 
     final RiskTier tier = activeHour?.riskTier ?? snapshot.riskTier;
     final CharacterMood mood = activeHour?.mood ?? snapshot.mood;
     final int rainProb =
-        activeHour?.precipitationProbability ?? snapshot.currentPrecipProbability;
+        activeHour?.precipitationProbability ??
+        snapshot.currentPrecipProbability;
     final double tempC = activeHour?.temperatureC ?? snapshot.currentTempC;
     final double feelsLikeC =
         activeHour?.feelsLikeC ?? snapshot.currentFeelsLikeC;
     final double gustsKph =
         activeHour?.windGustsKph ?? snapshot.currentWindGustKph;
-    final double uvIndex = activeHour?.uvIndex ?? snapshot.currentUvIndex;
     final int hourOfDay = activeHour?.time.hour ?? DateTime.now().hour;
 
+    final code = activeHour?.weatherCode ?? snapshot.currentWeatherCode;
+    final snow = snowCode(code);
+    final condition = conditionName(code, hourOfDay);
+    final local = MaterialLocalizations.of(context);
+    String stamp(DateTime time) =>
+        '${local.formatShortDate(time.toLocal())} · ${local.formatTimeOfDay(TimeOfDay.fromDateTime(time.toLocal()))}';
     final accent = AppTheme.accentForTier(tier);
     final line = widget.quoteBank.pickLine(
       personaId: _personaId,
@@ -144,17 +183,54 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
+      floatingActionButton: _labButton,
+      appBar: testing
+          ? AppBar(
+              automaticallyImplyLeading: false,
+              toolbarHeight: 68 + MediaQuery.textScalerOf(context).scale(22),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Testing Mode · ${_preset!.label}',
+                    style: const TextStyle(fontSize: 15),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  TextButton.icon(
+                    onPressed: () => setState(() {
+                      _simulation = null;
+                      _preset = null;
+                    }),
+                    icon: const Icon(Icons.undo),
+                    label: const Text(
+                      'Return to Live Weather',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : null,
       body: WeatherBackground(
         tier: tier,
         mood: mood,
         hourOfDay: hourOfDay,
         child: SafeArea(
           child: RefreshIndicator(
-            onRefresh: () => _refreshWeather(forceLocation: true),
+            onRefresh: testing
+                ? () async {}
+                : () => _refreshWeather(forceLocation: true),
             color: accent,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              padding: const EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                kDebugMode ? 104 : 28,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -167,22 +243,29 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.location_on_rounded,
-                                    size: 16, color: accent),
+                                Icon(
+                                  Icons.location_on_rounded,
+                                  size: 16,
+                                  color: accent,
+                                ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  snapshot.locationLabel,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppTheme.textPrimary,
+                                Expanded(
+                                  child: Text(
+                                    snapshot.locationLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${tier.label} • ${tempC.round()}°C (feels ${feelsLikeC.round()}°)',
+                              '${testing ? "Generated" : "Updated"} ${stamp(snapshot.fetchedAt)}',
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 color: AppTheme.textSecondary,
@@ -199,8 +282,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               builder: (_) => PersonaPickerScreen(
                                 selectedPersona: _personaId,
                                 onSelect: (id) async {
-                                  await widget.preferences
-                                      .setSelectedPersona(id);
+                                  await widget.preferences.setSelectedPersona(
+                                    id,
+                                  );
                                   if (mounted) {
                                     setState(() => _personaId = id);
                                   }
@@ -211,8 +295,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         icon: CircleAvatar(
                           radius: 17,
-                          backgroundColor:
-                              Color(persona.accentColorValue).withValues(alpha: 0.22),
+                          backgroundColor: Color(persona.accentColorValue)
+                              .withValues(alpha: 0.22),
                           child: Text(
                             persona.shortName.substring(0, 1),
                             style: TextStyle(
@@ -234,12 +318,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 initialWeatherApiKey: _weatherApiKey,
                                 onAlertsChanged: (val) async {
                                   _alertsEnabled = val;
-                                  await widget.preferences
-                                      .setAlertsEnabled(val);
+                                  await widget.preferences.setAlertsEnabled(
+                                    val,
+                                  );
                                   if (val) {
                                     await widget.notifications
                                         .schedulePeriodicCheck(
-                                            intervalHours: _intervalHours);
+                                          intervalHours: _intervalHours,
+                                        );
                                   } else {
                                     await widget.notifications
                                         .cancelPeriodicCheck();
@@ -247,8 +333,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 },
                                 onSevereOverrideChanged: (val) async {
                                   _severeOverride = val;
-                                  await widget.preferences
-                                      .setSevereOverride(val);
+                                  await widget.preferences.setSevereOverride(
+                                    val,
+                                  );
                                 },
                                 onIntervalChanged: (hrs) async {
                                   _intervalHours = hrs;
@@ -257,18 +344,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                   if (_alertsEnabled) {
                                     await widget.notifications
                                         .schedulePeriodicCheck(
-                                            intervalHours: hrs);
+                                          intervalHours: hrs,
+                                        );
                                   }
                                 },
-                                onTestNotification: () => widget.notifications
-                                    .showTestNotification(
-                                  personaId: _personaId,
-                                  snapshot: snapshot,
-                                ),
+                                onTestNotification: () =>
+                                    widget.notifications.showTestNotification(
+                                      personaId: _personaId,
+                                      snapshot: snapshot,
+                                    ),
                                 onSaveWeatherApiKey: (key) async {
                                   _weatherApiKey = key;
-                                  await widget.preferences
-                                      .setWeatherApiKey(key);
+                                  await widget.preferences.setWeatherApiKey(
+                                    key,
+                                  );
                                 },
                               ),
                             ),
@@ -281,13 +370,37 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 12),
 
-                  // Animated character & temperature hero
+                  Text(
+                    '${tempC.round()}°C · $condition',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 29,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'Feels like ${feelsLikeC.round()}°C  ·  ${tier.label}',
+                    textAlign: TextAlign.center,
+                  ),
+                  if (activeHour != null)
+                    Text(
+                      'Forecast for ${stamp(activeHour.time)}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
                   Center(
                     child: PersonaCharacterView(
                       persona: persona,
                       mood: mood,
                       tier: tier,
                       size: 186,
+                      gusts: gustsKph,
+                      rainChance: rainProb,
+                      weatherCode: code,
+                      hourOfDay: hourOfDay,
                     ),
                   ),
 
@@ -299,8 +412,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
                           children: [
                             Text(
                               line.headline,
@@ -349,53 +463,59 @@ class _HomeScreenState extends State<HomeScreen> {
                         ProbabilityGauge(
                           probability: rainProb,
                           accentColor: accent,
-                          headline: 'Rain Probability',
-                          subtitle: tier == RiskTier.severe
-                              ? 'Storm-level confidence. Stay indoors.'
-                              : tier == RiskTier.uncertain
-                                  ? 'Forecast says maybe. Carry an umbrella.'
-                                  : 'Low odds of getting soaked.',
+                          headline: snow
+                              ? 'Snow Probability'
+                              : 'Rain Probability',
+                          subtitle: snow
+                              ? 'Chance of snow'
+                              : rainProb >= 75
+                              ? 'Rain is likely'
+                              : rainProb >= 40
+                              ? 'Rain is possible'
+                              : 'Rain is unlikely',
                         ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            MiniStatPill(
-                              icon: Icons.thermostat_rounded,
-                              label: 'Temp',
-                              value: '${tempC.round()}°C',
-                              accent: accent,
-                            ),
-                            const SizedBox(width: 10),
-                            MiniStatPill(
-                              icon: Icons.air_rounded,
-                              label: 'Gusts',
-                              value: '${gustsKph.round()} kph',
-                              accent: AppTheme.textPrimary,
-                            ),
-                            const SizedBox(width: 10),
-                            MiniStatPill(
-                              icon: Icons.wb_sunny_outlined,
-                              label: 'UV Index',
-                              value: uvIndex.toStringAsFixed(1),
-                              accent: AppTheme.uncertainAccent,
-                            ),
-                          ],
+                        Text(
+                          snow
+                              ? 'Snow is forecast for this hour.'
+                              : code >= 95
+                              ? 'Thunderstorms are forecast.'
+                              : gustsKph >= 55
+                              ? 'Strong gusts are forecast.'
+                              : rainProb >= 40
+                              ? 'Take an umbrella if you head out.'
+                              : 'Low chance of rain this hour.',
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
-                  // Hourly timeline scrubber
-                  GlassCard(
-                    child: HourlyScrubber(
-                      hourly: snapshot.hourly,
-                      selectedIndex: _selectedHourIndex,
-                      onChanged: (idx) {
-                        setState(() => _selectedHourIndex = idx);
-                      },
+                  if (snapshot.hourly.isNotEmpty)
+                    GlassCard(
+                      child: HourlyScrubber(
+                        hourly: snapshot.hourly,
+                        selectedIndex: index,
+                        onChanged: (idx) {
+                          setState(() {
+                            if (testing) {
+                              _labHour = idx;
+                            } else {
+                              _selectedHourIndex = idx;
+                            }
+                          });
+                        },
+                      ),
                     ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Weather details',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  WeatherDetails(
+                    snapshot: snapshot,
+                    hour: activeHour,
+                    accent: accent,
                   ),
                 ],
               ),

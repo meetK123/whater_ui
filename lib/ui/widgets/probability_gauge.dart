@@ -31,64 +31,59 @@ class ProbabilityGauge extends StatelessWidget {
       duration: const Duration(milliseconds: 520),
       curve: Curves.easeOutCubic,
       builder: (context, value, _) {
-        return SizedBox(
-          width: size,
-          height: size * 0.72,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: Size(size, size * 0.72),
-                painter: _ArcGaugePainter(
-                  progress: value,
-                  accentColor: accentColor,
-                ),
-              ),
-              Positioned(
-                top: size * 0.20,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${(value * 100).round()}%',
-                      style: const TextStyle(
-                        fontSize: 44,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1.8,
-                        color: AppTheme.textPrimary,
-                        height: 1.0,
-                      ),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: size,
+              height: size * .74,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CustomPaint(
+                    size: Size(size, size * .72),
+                    painter: _ArcGaugePainter(
+                      progress: value,
+                      accentColor: accentColor,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      headline.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
-                        color: accentColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      width: size * 0.78,
+                  ),
+                  Positioned(
+                    left: size * .16,
+                    right: size * .16,
+                    top: size * .24,
+                    bottom: size * .04,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
                       child: Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        '${(value * 100).round()}%',
                         style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppTheme.textSecondary,
-                          height: 1.2,
+                          fontSize: 44,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1.8,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              headline.toUpperCase(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+                color: accentColor,
+              ),
+            ),
+            Text(
+              subtitle,
+              style: const TextStyle(color: AppTheme.textSecondary),
+            ),
+          ],
         );
       },
     );
@@ -96,10 +91,7 @@ class ProbabilityGauge extends StatelessWidget {
 }
 
 class _ArcGaugePainter extends CustomPainter {
-  _ArcGaugePainter({
-    required this.progress,
-    required this.accentColor,
-  });
+  _ArcGaugePainter({required this.progress, required this.accentColor});
 
   final double progress;
   final Color accentColor;
@@ -124,10 +116,7 @@ class _ArcGaugePainter extends CustomPainter {
       ..shader = SweepGradient(
         startAngle: startAngle,
         endAngle: startAngle + sweepAngle,
-        colors: [
-          accentColor.withValues(alpha: 0.65),
-          accentColor,
-        ],
+        colors: [accentColor.withValues(alpha: 0.65), accentColor],
       ).createShader(rect)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 14
