@@ -19,6 +19,10 @@ void main() {
     'wind_speed_10m': [12, 13],
     'wind_gusts_10m': [21.5, 30],
     'uv_index': [0, 1.2],
+    'relative_humidity_2m': [71, 82],
+    'visibility': [8200, null],
+    'cloud_cover': [68, 90],
+    'precipitation': [.8, 2.5],
   };
 
   test(
@@ -40,6 +44,14 @@ void main() {
       });
       final snapshot = await OpenMeteoService(client: client).fetch(location);
       expect(snapshot.locationLabel, 'Mumbai');
+      expect(snapshot.currentVisibilityKm, 8.2);
+      expect(snapshot.hourly.last.visibilityKm, isNull);
+      expect(snapshot.currentHumidity, 71);
+      expect(snapshot.currentCloudCover, 68);
+      expect(
+        WeatherSnapshot.fromJson(snapshot.toJson()).hourly.last.precipitationMm,
+        2.5,
+      );
       expect(snapshot.currentTempC, 27);
       expect(snapshot.currentFeelsLikeC, 29.3);
       expect(snapshot.currentWindKph, 12);
